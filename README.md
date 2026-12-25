@@ -27,7 +27,7 @@ Online payment gateways are not configured. Checkout currently supports COD only
 
 2. Create `server/.env` from `server/.env.example` and set `MONGO_URI` and a unique `JWT_SECRET`.
 3. Create `client/.env` from `client/.env.example`. The local value is already set to `http://localhost:5000/api`.
-4. Seed demo products and the admin account:
+4. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `server/.env` (use a strong password of at least 12 characters), then seed demo products and the admin account:
 
    ```bash
    npm --prefix server run seed
@@ -49,7 +49,7 @@ Demo admin login after seeding:
 
 ## Deployment configuration
 
-The frontend API address is read from `VITE_API_URL` at build time. Set it to the deployed API origin plus `/api`, for example `https://api.example.com/api`, then build the frontend with `npm --prefix client run build`. Upload `client/dist` to a static frontend host.
+This repository is configured for Vercel Services: the frontend and Express API are deployed together and `/api/*` is routed to the backend. Set `MONGO_URI`, `JWT_SECRET`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in the Vercel project Environment Variables for Production (and Preview if needed). Use a MongoDB Atlas database with Network Access configured to allow your deployment. After setting variables, redeploy. The frontend uses the same-origin `/api` path in production.
 
 Run the backend with `npm --prefix server start`. Configure these server environment variables in the hosting provider:
 
