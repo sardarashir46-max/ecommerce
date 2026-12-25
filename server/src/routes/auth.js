@@ -22,10 +22,22 @@ router.post("/admin-access", async (req, res, next) => {
     if (!allowedEmail || email !== allowedEmail) {
       return res.status(401).json({ message: "Admin email is not authorized." });
     }
-    const user = await User.findOne({ email, role: "admin" });
-    if (!user || user.isActive === false) {
-      return res.status(403).json({ message: "Admin account is unavailable." });
-    }
+
+    // The configured admin email is the sole allow-listed identity for this
+    // email-only test admin flow. Ensure its database record has the admin role.
+    const user = await User.findOneAndUpdate(
+      { email: allowedEmail },
+      {
+        $set: { role: "admin", isActive: true },
+        $setOnInsert: {
+          fullName: "Store Admin",
+          email: allowedEmail,
+          password: await bcrypt.hash((await import("node:crypto")).randomBytes(32).toString("hex"), 12)
+        }
+      },
+      { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true }
+    );
+
     res.json({ token: tokenFor(user), user: safe(user) });
   } catch (e) { next(e); }
 });
