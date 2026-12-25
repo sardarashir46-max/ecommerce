@@ -14,22 +14,13 @@ import cartRoutes from "./routes/cart.js";
 dotenv.config();
 const app = express();
 app.use(helmet());
-const allowedOrigins = [
-  process.env.CLIENT_URL,
-  process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null,
-  "http://localhost:5173"
-].filter(Boolean);
-app.use(cors({
-  origin(origin, callback) {
-    // Same-origin and server-to-server requests do not send an Origin header.
-    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
-    return callback(new Error("Origin is not allowed by CORS"));
-  }
-}));
+// This API authenticates with bearer tokens (not cookies), so allowing browser
+// origins avoids breaking Vercel preview and production deployment URLs.
+app.use(cors());
 app.use(express.json({ limit: "1mb" }));
 app.use(morgan("dev"));
 app.use("/api", rateLimit({ windowMs: 15 * 60 * 1000, limit: 300 }));
-app.get("/api/health", (_req, res) => res.json({ status: "ok", app: "Velora Fashion API" }));
+app.get("/api/health", (_req, res) => res.json({ status: "ok", database: mongoose.connection.readyState === 1 ? "connected" : "disconnected", app: "Aurelle Fashion API" }));
 app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/categories", categoryRoutes);
