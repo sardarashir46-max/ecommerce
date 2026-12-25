@@ -15,6 +15,8 @@ import cartRoutes from "./routes/cart.js";
 dotenv.config();
 
 const app = express();
+app.set("trust proxy", 1);
+
 let mongoConnectionPromise;
 
 async function connectToDatabase() {
@@ -39,7 +41,6 @@ app.use(express.json({ limit: "1mb" }));
 app.use(morgan("dev"));
 app.use("/api", rateLimit({ windowMs: 15 * 60 * 1000, limit: 300 }));
 
-// Connect before handling API routes in both Vercel and local environments.
 app.use("/api", async (_req, _res, next) => {
   try {
     await connectToDatabase();
@@ -69,8 +70,6 @@ app.use((err, _req, res, _next) => {
   res.status(err.status || 500).json({ message: err.message || "Server error" });
 });
 
-// Vercel loads the exported Express app as a serverless function.
-// Locally, start the traditional HTTP server.
 if (!process.env.VERCEL) {
   const port = process.env.PORT || 5000;
   connectToDatabase()
