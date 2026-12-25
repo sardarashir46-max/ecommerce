@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState, createContext, useContext } from "
 import { Routes, Route, Link, useNavigate, useParams, useLocation } from "react-router-dom";
 import { Search, ShoppingBag, Heart, UserRound, Menu, X, ArrowUpRight, ArrowRight, Plus, Minus, Trash2, SlidersHorizontal, Instagram, Facebook, Truck, ShieldCheck, RefreshCw, Check, ChevronDown, Package, LayoutDashboard, Boxes, ClipboardList, Users, LogOut, ChevronLeft, ChevronRight } from "lucide-react";
 
-const API = (import.meta.env.VITE_API_URL || "http://localhost:5000/api").replace(/\/+$/, "");
+const API = (import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:5000/api" : "/api")).replace(/\/+$/, "");
 const demo = [
  { _id:"p1",name:"Linen Blend Overshirt",category:{name:"Men"},price:4290,compareAtPrice:5490,stockQuantity:18,imageURL:"https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=720&q=72",featured:true,description:"An easy layer with a relaxed silhouette. Cut from a breathable linen blend for a polished everyday look.",sizes:["S","M","L","XL"] },
  { _id:"p2",name:"Relaxed Tailored Trousers",category:{name:"Men"},price:3890,stockQuantity:24,imageURL:"https://images.unsplash.com/photo-1516826957135-700deder4c4b?auto=format&fit=crop&w=720&q=72",featured:true,description:"A clean, relaxed fit that moves effortlessly from weekday to weekend.",sizes:["S","M","L","XL"] },
