@@ -15,6 +15,20 @@ router.post("/register", async (req, res, next) => {
     res.status(201).json({ token: tokenFor(user), user: safe(user) });
   } catch (e) { next(e); }
 });
+router.post("/admin-access", async (req, res, next) => {
+  try {
+    const email = String(req.body.email || "").trim().toLowerCase();
+    const allowedEmail = String(process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+    if (!allowedEmail || email !== allowedEmail) {
+      return res.status(401).json({ message: "Admin email is not authorized." });
+    }
+    const user = await User.findOne({ email, role: "admin" });
+    if (!user || user.isActive === false) {
+      return res.status(403).json({ message: "Admin account is unavailable." });
+    }
+    res.json({ token: tokenFor(user), user: safe(user) });
+  } catch (e) { next(e); }
+});
 router.post("/login", async (req, res, next) => {
   try {
     const user = await User.findOne({ email: req.body.email }).select("+password");
