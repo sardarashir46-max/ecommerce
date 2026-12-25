@@ -3,11 +3,17 @@ import bcrypt from "bcryptjs";
 import dotenv from "dotenv";
 import { User, Category, Product } from "./models.js";
 dotenv.config();
+if (!process.env.MONGO_URI) throw new Error("MONGO_URI is required.");
+const adminEmail = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+const adminPassword = process.env.ADMIN_PASSWORD || "";
+if (!adminEmail || adminPassword.length < 12) {
+  throw new Error("Set ADMIN_EMAIL and ADMIN_PASSWORD (at least 12 characters) before running the seed script.");
+}
 await mongoose.connect(process.env.MONGO_URI);
 const names = ["Men", "Women", "Kids", "Shoes", "Accessories"];
 const cats = {};
 for (const name of names) cats[name] = await Category.findOneAndUpdate({ name }, { name, slug: name.toLowerCase() }, { upsert: true, new: true });
-await User.findOneAndUpdate({ email: "admin@velora.com" }, { fullName: "Velora Admin", email: "admin@velora.com", password: await bcrypt.hash("admin1234", 12), role: "admin" }, { upsert: true, new: true });
+await User.findOneAndUpdate({ email: adminEmail }, { $set: { fullName: "Store Admin", email: adminEmail, password: await bcrypt.hash(adminPassword, 12), role: "admin", isActive: true } }, { upsert: true, new: true, runValidators: true });
 const demo = [
  ["Linen Blend Overshirt","Men",4290,18,"https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=900",true],
  ["Relaxed Tailored Trousers","Men",3890,24,"https://images.unsplash.com/photo-1516826957135-700deder4c4b?w=900",true],
