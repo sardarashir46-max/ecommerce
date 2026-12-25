@@ -123,7 +123,9 @@ function Account(){
 }
 function Wishlist(){const {wish,toggleWish}=useStore();return <main className="page-wrap"><div className="page-intro compact"><p className="eyebrow">SAVED FOR LATER</p><h1>Your <em>wishlist.</em></h1></div>{wish.length?<div className="product-grid">{wish.map(p=><div key={p._id}><ProductCard p={p}/><button className="remove-wish" onClick={()=>toggleWish(p)}>REMOVE FROM WISHLIST</button></div>)}</div>:<div className="empty"><Heart/><h3>Nothing saved. Yet.</h3><Link className="btn btn-dark" to="/shop">EXPLORE PIECES</Link></div>}</main>;}
 function Admin(){
- const {token,user,notify}=useStore();
+ const {token,user,notify,login}=useStore();
+ const [adminEmail,setAdminEmail]=useState("");const [adminBusy,setAdminBusy]=useState(false);
+ const emailAdmin=async e=>{e.preventDefault();setAdminBusy(true);try{const data=await request("/auth/admin-access",{method:"POST",body:JSON.stringify({email:adminEmail})});login(data);notify("Admin access granted");}catch(err){notify(err.message)}finally{setAdminBusy(false)}};
  const [stats,setStats]=useState(null),[orders,setOrders]=useState([]),[users,setUsers]=useState([]),[tab,setTab]=useState("overview"),[products,setProducts]=useState([]),[categories,setCategories]=useState([]);
  const [editing,setEditing]=useState(null),[saving,setSaving]=useState(false),[categoryName,setCategoryName]=useState("");
  const emptyProduct={name:"",category:"",price:"",compareAtPrice:"",stockQuantity:"",imageURL:"",description:"",sizes:"S, M, L, XL",featured:false,active:true};
@@ -136,7 +138,7 @@ function Admin(){
    setStats(s);setOrders(o);setUsers(u);setProducts(p);setCategories(c);
  };
  useEffect(()=>{if(token&&user?.role==="admin"){load().catch(e=>notify(e.message));const timer=setInterval(()=>request("/admin/orders",{},token).then(setOrders).catch(()=>{}),8000);return()=>clearInterval(timer)}},[token,user]);
- if(!user||user.role!=="admin")return <main className="page-wrap empty"><h2>Admin access only.</h2><Link className="btn btn-dark" to="/login">SIGN IN AS ADMIN</Link></main>;
+ if(!user||user.role!=="admin")return <main className="page-wrap empty"><h2>Admin access</h2><p>Enter your authorized admin email to continue.</p><form className="auth-form" onSubmit={emailAdmin}><label>Admin email<input type="email" required autoComplete="username" value={adminEmail} onChange={e=>setAdminEmail(e.target.value)}/></label><button className="btn btn-dark full" disabled={adminBusy}>{adminBusy?"PLEASE WAIT...":"CONTINUE WITH EMAIL"}</button></form></main>;
  const changeStatus=async(id,status)=>{try{const updated=await request(`/admin/orders/${id}/status`,{method:"PATCH",body:JSON.stringify({orderStatus:status})},token);setOrders(old=>old.map(o=>o._id===id?updated:o));notify("Order status updated");}catch(e){notify(e.message)}};
  const startEdit=p=>{setEditing(p._id);setProductForm({name:p.name||"",category:p.category?._id||"",price:p.price??"",compareAtPrice:p.compareAtPrice??"",stockQuantity:p.stockQuantity??"",imageURL:p.imageURL||"",description:p.description||"",sizes:(p.sizes||[]).join(", "),featured:!!p.featured,active:p.active!==false});window.scrollTo({top:0,behavior:"smooth"});};
  const resetProduct=()=>{setEditing(null);setProductForm(emptyProduct);};
